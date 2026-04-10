@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>EarnPro Max BDT - Professional Reward App</title>
+    
+    <!-- External Resources -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Montserrat:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        /* 
+           PREMIUM CSS STYLING
+           Master UI Configuration 
+        */
+        :root {
+            --primary: #4f46e5;
+            --primary-glow: rgba(79, 70, 229, 0.4);
+            --secondary: #9333ea;
+            --gold: #f59e0b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg-color: #fcfdfe;
+            --card-bg: #ffffff;
+            --text-dark: #111827;
+            --text-muted: #6b7280;
+            --white: #ffffff;
+            --glass: rgba(255, 255, 255, 0.95);
+        }
+
+        /* Smooth Animations */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        @keyframes coinBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .animate-view { animation: fadeUp 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Montserrat', 'Hind Siliguri', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            overflow-x: hidden;
+            padding-bottom: 100px;
+            background-image: radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%), 
+                              radial-gradient(at 50% 0%, hsla(225,39%,30%,1) 0, transparent 50%);
+            background-attachment: fixed;
+            background-color: #f8fafc;
+        }
+
+        /* Custom Header Styling */
+        .premium-header {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+        }
+
+        .premium-header .brand-logo {
+            font-size: 20px;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        /* Hero Balance Card */
+        .hero-section {
+            padding: 20px;
+            perspective: 1000px;
+        }
+
+        .balance-card {
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+            padding: 35px 25px;
+            border-radius: 30px;
+            color: var(--white);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .balance-card::before {
+            content: '';
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(99,102,241,0.2) 0%, transparent 70%);
+            top: -50px;
+            right: -50px;
+        }
+
+        .balance-label {
+            font-size: 14px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            opacity: 0.8;
+            margin-bottom: 10px;
+        }
+
+        .balance-amount {
+            font-size: 45px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .balance-amount span { color: var(--gold); }
+
+        /* Quick Earning Grid */
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            padding: 0 20px;
+        }
+
+        .action-card {
+            background: var(--white);
+            padding: 25px 15px;
+            border-radius: 24px;
+            text-align: center;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+            border: 1px solid #f1f5f9;
+            transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .action-card:active { transform: scale(0.95); }
+
+        .action-card i {
+            font-size: 32px;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .action-card h4 {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .action-card p {
+            font-size: 11px;
+            color: var(--success);
+            font-weight: 600;
+            margin-top: 5px;
+        }
+
+        /* Withdrawal Payment Grid Layout */
+        .payment-method-container {
+            padding: 20px;
+        }
+
+        .payment-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .payment-box {
+            background: var(--white);
+            padding: 18px;
+            border-radius: 22px;
+            text-align: center;
+            border: 2px solid transparent;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.03);
+            transition: 0.4s;
+            cursor: pointer;
+        }
+
+        .payment-box.selected {
+            border-color: var(--primary);
+            background: #f5f3ff;
+            transform: translateY(-5px);
+        }
+
+        .payment-box img {
+            width: 65px;
+            height: 65px;
+            object-fit: contain;
+            border-radius: 12px;
+            margin-bottom: 10px;
+        }
+
+        .payment-box h5 {
+            font-weight: 800;
+            font-size: 13px;
+            color: var(--text-dark);
+        }
+
+        .payment-box.binance-wide {
+            grid-column: span 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        /* Withdrawal Form */
+        .form-section {
+            background: var(--white);
+            margin: 20px;
+            padding: 30px;
+            border-radius: 25px;
+            display: none;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid #f1f5f9;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            outline: none;
+            font-size: 15px;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .input-field:focus { border-color: var(--primary); }
+
+        .submit-btn {
+            width: 100%;
+            padding: 18px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            font-weight: 700;
+            font-size: 16px;
+            box-shadow: 0 10px 15px rgba(79, 70, 229, 0.3);
+        }
+
+        /* Task View System */
+        .task-container { padding: 20px; }
+        .task-item {
+            background: var(--white);
+            padding: 18px;
+            border-radius: 22px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            border-left: 6px solid var(--primary);
+        }
+
+        .task-item.completed {
+            opacity: 0.6;
+            pointer-events: none;
+            border-left-color: #94a3b8;
+        }
+
+        .task-btn {
+            background: #eff6ff;
+            color: var(--primary);
+            padding: 10px 22px;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 12px;
+            border: none;
+        }
+
+        /* Referral System UI */
+        .referral-header {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            margin: 20px;
+            padding: 35px 25px;
+            border-radius: 30px;
+            color: white;
+            text-align: center;
+        }
+
+        .ref-link-box {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 15px;
+            border: 1px dashed var(--primary);
+            margin-top: 20px;
+            font-size: 11px;
+            word-break: break-all;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        /* Profile & Detailed History */
+        .profile-container {
+            margin: 20px;
+            background: var(--white);
+            border-radius: 30px;
+            padding: 30px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+
+        .user-avatar {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            border: 4px solid #fff;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            object-fit: cover;
+        }
+
+        .history-card {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 20px;
+            margin-top: 25px;
+            text-align: left;
+        }
+
+        .history-list-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #eef2f7;
+        }
+
+        /* Global Footer Nav */
+        .footer-nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            background: var(--glass);
+            backdrop-filter: blur(25px);
+            display: flex;
+            justify-content: space-around;
+            padding: 18px 0;
+            border-top: 1px solid rgba(0,0,0,0.05);
+            z-index: 1000;
+        }
+
+        .nav-item {
+            text-align: center;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 11px;
+            font-weight: 700;
+            transition: 0.3s;
+        }
+
+        .nav-item.active { color: var(--primary); transform: translateY(-3px); }
+        .nav-item i { display: block; font-size: 24px; margin-bottom: 5px; }
+
+        /* Custom Popup */
+        #custom-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 35px;
+            border-radius: 35px;
+            z-index: 5000;
+            width: 85%;
+            text-align: center;
+            display: none;
+            box-shadow: 0 0 100px rgba(0,0,0,0.3);
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Header Section -->
+    <header class="premium-header">
+        <div class="brand-logo">EARNPRO MAX BDT</div>
+        <div id="user-status-badge" style="background: #e0e7ff; color: #4338ca; padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 800;">
+            ID: <span id="tg-id-header">00000</span>
+        </div>
+    </header>
+
+    <!-- 1. HOME VIEW -->
+    <main id="view-home" class="view-section active-view animate-view">
+        <div class="hero-section">
+            <div class="balance-card">
+                <p class="balance-label">Current Balance</p>
+                <div class="balance-amount">
+                    <span>৳</span> <span id="total-balance">0.00</span>
+                </div>
+                <div style="margin-top: 15px; font-size: 11px; font-weight: 600; opacity: 0.8;">
+                    <i class="fa-solid fa-circle-info"></i> মিনিমাম উইথড্র ৳ ২৫০.০০
+                </div>
+            </div>
+        </div>
+
+        <div class="action-grid">
+            <div class="action-card" onclick="openAdManager()">
+                <i class="fa-solid fa-circle-play"></i>
+                <h4>Watch Ads</h4>
+                <p>Earn ৳ 2.50</p>
+            </div>
+            <div class="action-card" onclick="claimDailyReward()">
+                <i class="fa-solid fa-gift"></i>
+                <h4>Daily Bonus</h4>
+                <p id="daily-btn-text">৳ 5.00 Ready</p>
+            </div>
+        </div>
+
+        <div style="padding: 25px 20px 10px; font-weight: 800; font-size: 16px;">Trending Tasks</div>
+        <div id="home-tasks-preview" class="task-container">
+            <!-- Home Tasks Here -->
+        </div>
+    </main>
+
+    <!-- 2. TASKS VIEW -->
+    <section id="view-tasks" class="view-section animate-view" style="display:none;">
+        <div style="padding: 25px 20px; font-weight: 900; font-size: 24px;">Extra Missions</div>
+        <div id="full-task-list" class="task-container">
+            <!-- Task Data Injected Here -->
+        </div>
+    </section>
+
+    <!-- 3. INVITE VIEW -->
+    <section id="view-invite" class="view-section animate-view" style="display:none;">
+        <div class="referral-header">
+            <i class="fa-solid fa-user-group" style="font-size: 50px; margin-bottom: 15px;"></i>
+            <h2 style="font-weight: 800;">Refer & Earn</h2>
+            <p style="font-size: 13px; opacity: 0.9; margin-top: 5px;">প্রতি সফল রেফারে পাবেন ৳ ২৫.০০</p>
+        </div>
+
+        <div style="padding: 20px;">
+            <div class="profile-container" style="margin: 0; padding: 25px;">
+                <h4 style="font-weight: 800;">Your Referral Link</h4>
+                <div id="ref-link-display" class="ref-link-box">https://t.me/your_bot?start=userid</div>
+                <button onclick="copyRefLink()" class="submit-btn" style="margin-top: 20px;">Copy Invite Link</button>
+            </div>
+
+            <div style="margin-top: 30px;">
+                <h4 style="font-weight: 800; margin-bottom: 15px;">My Referrals (<span id="ref-count-val">0</span>)</h4>
+                <div id="referred-users-list">
+                    <p style="text-align: center; font-size: 12px; color: #94a3b8; padding: 20px;">No friends invited yet.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. WALLET VIEW -->
+    <section id="view-wallet" class="view-section animate-view" style="display:none;">
+        <div style="padding: 25px 20px;">
+            <h2 style="font-size: 24px; font-weight: 900;">Cashout</h2>
+            <p style="color: var(--text-muted); font-size: 13px;">নিচের যেকোনো একটি পেমেন্ট গেটওয়ে সিলেক্ট করুন</p>
+        </div>
+
+        <div class="payment-method-container">
+            <div class="payment-grid">
+                <!-- bKash & Nagad (Row 1) -->
+                <div class="payment-box" onclick="initWithdraw('bKash', this)">
+                    <img src="https://repgyetdcodkynrbxocg.supabase.co/storage/v1/object/public/images/telegram-1775399019497-1f1b2f77.jpg" alt="bkash">
+                    <h5>bKash</h5>
+                </div>
+                <div class="payment-box" onclick="initWithdraw('Nagad', this)">
+                    <img src="https://repgyetdcodkynrbxocg.supabase.co/storage/v1/object/public/images/telegram-1775398912422-76cf90ed.jpg" alt="nagad">
+                    <h5>Nagad</h5>
+                </div>
+                <!-- Upay & Rocket (Row 2) -->
+                <div class="payment-box" onclick="initWithdraw('Upay', this)">
+                    <img src="https://repgyetdcodkynrbxocg.supabase.co/storage/v1/object/public/images/telegram-1775398747898-42c1dc46.jpg" alt="upay">
+                    <h5>Upay</h5>
+                </div>
+                <div class="payment-box" onclick="initWithdraw('Rocket', this)">
+                    <img src="https://repgyetdcodkynrbxocg.supabase.co/storage/v1/object/public/images/telegram-1775401636553-80302e06.jpg" alt="rocket">
+                    <h5>Rocket</h5>
+                </div>
+                <!-- Binance (Row 3 Wide) -->
+                <div class="payment-box binance-wide" onclick="initWithdraw('Binance', this)">
+                    <img src="https://repgyetdcodkynrbxocg.supabase.co/storage/v1/object/public/images/telegram-1775795098649-81d55d79.jpg" alt="binance">
+                    <div>
+                        <h5 style="text-align: left; font-size: 15px;">Binance Pay</h5>
+                        <p style="font-size: 10px; color: var(--text-muted); font-weight: 700;">USDT Payout (Manual)</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Withdraw Form -->
+        <div id="withdraw-form-ui" class="form-section animate-view">
+            <h3 id="selected-method-title" style="margin-bottom: 20px; color: var(--primary);">Withdrawal to bKash</h3>
+            <label style="font-size: 12px; font-weight: 700; color: #64748b;">বিকাশ পার্সোনাল নাম্বার দিন</label>
+            <input type="text" id="wallet-account-no" class="input-field" placeholder="01XXXXXXXXX">
+            
+            <label style="font-size: 12px; font-weight: 700; color: #64748b;">টাকার পরিমাণ (মিনিমাম ২৫০)</label>
+            <input type="number" id="wallet-amount" class="input-field" placeholder="Amount BDT">
+
+            <div style="background: #fef2f2; padding: 15px; border-radius: 12px; margin-bottom: 20px;">
+                <p style="font-size: 11px; color: #991b1b; font-weight: 700;">
+                    <i class="fa-solid fa-circle-exclamation"></i> শর্তাবলী: উইথড্র করার জন্য কমপক্ষে ১০ টি রেফারেল থাকা আবশ্যক। ভুল নাম্বার দিলে পেমেন্ট বাতিল হতে পারে।
+                </p>
+            </div>
+
+            <button class="submit-btn" onclick="submitCashoutRequest()">Confirm Cashout</button>
+        </div>
+    </section>
+
+    <!-- 5. PROFILE VIEW -->
+    <section id="view-profile" class="view-section animate-view" style="display:none;">
+        <div class="profile-container">
+            <img id="profile-pic" src="https://via.placeholder.com/150" alt="avatar" class="user-avatar">
+            <h2 id="profile-name" style="font-weight: 800;">User Name</h2>
+            <div id="profile-uid-text" style="color: var(--text-muted); font-size: 13px; font-weight: 600;">UID: 00000000</div>
+            
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 25px;">
+                <div style="background: #f1f5f9; padding: 15px; border-radius: 15px;">
+                    <h4 id="stat-bal">৳ ০</h4>
+                    <p style="font-size: 9px; font-weight: 700; color: #94a3b8;">BALANCE</p>
+                </div>
+                <div style="background: #f1f5f9; padding: 15px; border-radius: 15px;">
+                    <h4 id="stat-ref">০</h4>
+                    <p style="font-size: 9px; font-weight: 700; color: #94a3b8;">REFERS</p>
+                </div>
+                <div style="background: #f1f5f9; padding: 15px; border-radius: 15px;">
+                    <h4 id="stat-task">০</h4>
+                    <p style="font-size: 9px; font-weight: 700; color: #94a3b8;">TASKS</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detailed History System -->
+        <div style="padding: 0 20px;">
+            <div class="history-card">
+                <h4 style="font-weight: 800; margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
+                    <i class="fa-solid fa-clock-rotate-left" style="color: var(--primary);"></i> Work History
+                </h4>
+                <div id="work-history-list">
+                    <!-- History rows injected here -->
+                </div>
+            </div>
+
+            <div class="history-card" style="margin-bottom: 40px;">
+                <h4 style="font-weight: 800; margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
+                    <i class="fa-solid fa-money-bill-transfer" style="color: var(--secondary);"></i> Withdraw History
+                </h4>
+                <div id="withdraw-history-list">
+                    <!-- Withdraw history rows here -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Global Footer Navigation -->
+    <nav class="footer-nav">
+        <a href="javascript:void(0)" class="nav-item active" onclick="switchMainTab('view-home', this)">
+            <i class="fa-solid fa-house-chimney"></i>Home
+        </a>
+        <a href="javascript:void(0)" class="nav-item" onclick="switchMainTab('view-tasks', this)">
+            <i class="fa-solid fa-layer-group"></i>Tasks
+        </a>
+        <a href="javascript:void(0)" class="nav-item" onclick="switchMainTab('view-invite', this)">
+            <i class="fa-solid fa-user-plus"></i>Invite
+        </a>
+        <a href="javascript:void(0)" class="nav-item" onclick="switchMainTab('view-wallet', this)">
+            <i class="fa-solid fa-wallet-giftcard"></i>Wallet
+        </a>
+        <a href="javascript:void(0)" class="nav-item" onclick="switchMainTab('view-profile', this)">
+            <i class="fa-solid fa-circle-user"></i>Profile
+        </a>
+    </nav>
+
+    <!-- Custom Popups -->
+    <div id="custom-popup">
+        <div id="popup-icon" style="font-size: 60px; margin-bottom: 20px;">💰</div>
+        <h2 id="popup-title" style="font-weight: 900; margin-bottom: 10px;">Success!</h2>
+        <p id="popup-msg" style="color: var(--text-muted); font-weight: 600;">Transaction confirmed.</p>
+        <button class="submit-btn" style="margin-top: 25px;" onclick="hidePopup()">Close</button>
+    </div>
+
+    <!-- MAIN JAVASCRIPT LOGIC -->
+    <script>
+        let tg = window.Telegram.WebApp;
+        tg.expand();
+
+        // ----------------------------------------------------
+        // SYSTEM DATA CONFIGURATION
+        // ----------------------------------------------------
+        const userId = tg.initDataUnsafe.user ? tg.initDataUnsafe.user.id : "GUEST_USER";
+        const storageKey = `earnpro_data_${userId}`;
+
+        let appState = {
+            balance: 0.00,
+            tasks_completed: [],
+            referrals_list: [],
+            work_history: [],
+            withdraw_history: [],
+            last_bonus_date: '',
+            selected_gateway: ''
+        };
+
+        const taskData = [
+            { id: 1001, title: "Join Official Telegram", reward: 10.00, icon: "fa-brands fa-telegram", link: "https://t.me/BS_BUSINESS_STRATEGIES_VIP_GROUP" },
+            { id: 1002, title: "Subscribe YouTube", reward: 15.00, icon: "fa-brands fa-youtube", link: "https://t.me/BS_BUSINESS_STRATEGIES_VIP_GROUP" },
+            { id: 1003, title: "Follow Twitter (X)", reward: 8.00, icon: "fa-brands fa-twitter", link: "https://x.com/example" },
+            { id: 1004, title: "Like Facebook Page", reward: 5.00, icon: "fa-brands fa-facebook", link: "#" },
+            { id: 1005, title: "Watch Short Reel", reward: 5.00, icon: "fa-solid fa-circle-play", link: "#" }
+        ];
+
+        // ----------------------------------------------------
+        // CORE INITIALIZATION
+        // ----------------------------------------------------
+        function initApp() {
+            // Load User Data from Storage (Keyed by TG User ID)
+            const savedData = localStorage.getItem(storageKey);
+            if(savedData) {
+                appState = JSON.parse(savedData);
+            }
+
+            // Sync Telegram User Info
+            if(tg.initDataUnsafe.user) {
+                const user = tg.initDataUnsafe.user;
+                document.getElementById('profile-name').innerText = user.first_name + (user.last_name ? " " + user.last_name : "");
+                document.getElementById('profile-uid-text').innerText = "UID: " + user.id;
+                document.getElementById('tg-id-header').innerText = user.id;
+                document.getElementById('ref-link-display').innerText = `https://t.me/YOUR_BOT_USERNAME?start=ref${user.id}`;
+                if(user.photo_url) document.getElementById('profile-pic').src = user.photo_url;
+            }
+
+            refreshUI();
+            renderTasks();
+            updateDailyBonusButton();
+        }
+
+        function saveData() {
+            localStorage.setItem(storageKey, JSON.stringify(appState));
+        }
+
+        function refreshUI() {
+            document.getElementById('total-balance').innerText = appState.balance.toFixed(2);
+            document.getElementById('stat-bal').innerText = "৳ " + appState.balance.toFixed(0);
+            document.getElementById('stat-ref').innerText = appState.referrals_list.length;
+            document.getElementById('stat-task').innerText = appState.tasks_completed.length;
+            document.getElementById('ref-count-val').innerText = appState.referrals_list.length;
+            
+            renderReferrals();
+            renderHistoryLists();
+            saveData();
+        }
+
+        // ----------------------------------------------------
+        // NAVIGATION SYSTEM
+        // ----------------------------------------------------
+        function switchMainTab(tabId, el) {
+            document.querySelectorAll('.view-section').forEach(v => v.style.display = 'none');
+            document.getElementById(tabId).style.display = 'block';
+            
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            el.classList.add('active');
+            
+            tg.HapticFeedback.impactOccurred('medium');
+            window.scrollTo(0,0);
+        }
+
+        // ----------------------------------------------------
+        // EARNING ENGINE (ADS, BONUS, TASKS)
+        // ----------------------------------------------------
+        function openAdManager() {
+            tg.showConfirm("বিজ্ঞাপন দেখে টাকা আয় করতে চান? (১৫ সেকেন্ড)", (ok) => {
+                if(ok) {
+                    tg.MainButton.setText("VIDEO AD IS RUNNING...").show();
+                    setTimeout(() => {
+                        tg.MainButton.hide();
+                        awardUser(10, "Watched Video Ad");
+                    }, 15000);
+                }
+            });
+        }
+
+        function claimDailyReward() {
+            const today = new Date().toLocaleDateString();
+            if(appState.last_bonus_date === today) {
+                tg.showAlert("দুঃখিত! আপনি আজকের বোনাস ইতিমধ্যে নিয়ে নিয়েছেন। আগামীকাল আবার চেষ্টা করুন।");
+                return;
+            }
+
+            appState.last_bonus_date = today;
+            awardUser(5.00, "Daily Bonus Claimed");
+            updateDailyBonusButton();
+        }
+
+        function awardUser(amount, source) {
+            appState.balance += amount;
+            appState.work_history.unshift({
+                id: Date.now(),
+                title: source,
+                amount: amount,
+                date: new Date().toLocaleDateString()
+            });
+            
+            refreshUI();
+            showPopup("💰", "অভিনন্দন!", `আপনি ৳ ${amount.toFixed(2)} পেয়েছেন!`);
+            
+            confetti({
+                particleCount: 150,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ['#4f46e5', '#f59e0b', '#10b981']
+            });
+            
+            tg.HapticFeedback.notificationOccurred('success');
+        }
+
+        function updateDailyBonusButton() {
+            const today = new Date().toLocaleDateString();
+            const btnText = document.getElementById('daily-btn-text');
+            if(appState.last_bonus_date === today) {
+                btnText.innerText = "Claimed Today";
+                btnText.parentElement.style.opacity = "0.7";
+            }
+        }
+
+        // ----------------------------------------------------
+        // TASK MANAGER
+        // ----------------------------------------------------
+        function renderTasks() {
+            const homeCont = document.getElementById('home-tasks-preview');
+            const fullCont = document.getElementById('full-task-list');
+            homeCont.innerHTML = ''; fullCont.innerHTML = '';
+
+            taskData.forEach((task, index) => {
+                const isDone = appState.tasks_completed.includes(task.id);
+                const html = `
+                    <div class="task-item ${isDone ? 'completed' : ''}">
+                        <div style="display:flex; align-items:center; gap:15px;">
+                            <div style="font-size:24px; color:var(--primary);"><i class="${task.icon}"></i></div>
+                            <div>
+                                <h4 style="font-size:14px; font-weight:700;">${task.title}</h4>
+                                <p style="font-size:11px; color:var(--success); font-weight:700;">+ ৳ ${task.reward.toFixed(2)}</p>
+                            </div>
+                        </div>
+                        <button class="task-btn" onclick="executeTask(${task.id})">${isDone ? 'Completed' : 'Start'}</button>
+                    </div>
+                `;
+                fullCont.innerHTML += html;
+                if(index < 2) homeCont.innerHTML += html;
+            });
+        }
+
+        function executeTask(id) {
+            if(appState.tasks_completed.includes(id)) return;
+            const task = taskData.find(t => t.id === id);
+            
+            if(task.link !== "#") tg.openLink(task.link);
+
+            tg.showConfirm("আপনি কি কাজটি সঠিকভাবে সম্পন্ন করেছেন?", (ok) => {
+                if(ok) {
+                    setTimeout(() => {
+                        appState.tasks_completed.push(id);
+                        awardUser(task.reward, `Task: ${task.title}`);
+                        renderTasks();
+                    }, 2000);
+                }
+            });
+        }
+
+        // ----------------------------------------------------
+        // WALLET & CASH OUT
+        // ----------------------------------------------------
+        function initWithdraw(method, el) {
+            appState.selected_gateway = method;
+            document.querySelectorAll('.payment-box').forEach(box => box.classList.remove('selected'));
+            el.classList.add('selected');
+            
+            const form = document.getElementById('withdraw-form-ui');
+            form.style.display = 'block';
+            document.getElementById('selected-method-title').innerText = "Withdrawal to " + method;
+            
+            window.scrollTo(0, document.body.scrollHeight);
+        }
+
+        function submitCashoutRequest() {
+            const accountNo = document.getElementById('wallet-account-no').value;
+            const amount = parseFloat(document.getElementById('wallet-amount').value);
+
+            // STRIKT 10 REFERRAL CHECK
+            if(appState.referrals_list.length < 10) {
+                tg.showAlert(`উইথড্র করার জন্য কমপক্ষে ১০ টি রেফারেল প্রয়োজন। আপনার বর্তমান রেফারেল সংখ্যা: ${appState.referrals_list.length}`);
+                return;
+            }
+
+            if(isNaN(amount) || amount < 250) {
+                tg.showAlert("মিনিমাম উইথড্র ২৫০ টাকা।");
+                return;
+            }
+
+            if(appState.balance < amount) {
+                tg.showAlert("আপনার ব্যালেন্স পর্যাপ্ত নয়।");
+                return;
+            }
+
+            if(accountNo.length < 5) {
+                tg.showAlert("সঠিক অ্যাকাউন্ট তথ্য প্রদান করুন।");
+                return;
+            }
+
+            // Processing Success
+            appState.balance -= amount;
+            appState.withdraw_history.unshift({
+                id: Date.now(),
+                method: appState.selected_gateway,
+                amount: amount,
+                account: accountNo,
+                status: 'Pending',
+                date: new Date().toLocaleDateString()
+            });
+
+            refreshUI();
+            document.getElementById('withdraw-form-ui').style.display = 'none';
+            showPopup("🏦", "Request Received!", "আপনার রিকোয়েস্টটি পেন্ডিং এ আছে। ২৪ ঘণ্টার মধ্যে পেমেন্ট পেয়ে যাবেন।");
+        }
+
+        // ----------------------------------------------------
+        // PROFILE & HISTORY RENDERING
+        // ----------------------------------------------------
+        function renderReferrals() {
+            const list = document.getElementById('referred-users-list');
+            if(appState.referrals_list.length === 0) return;
+
+            list.innerHTML = '';
+            appState.referrals_list.forEach(ref => {
+                list.innerHTML += `
+                    <div class="task-item" style="border-left-color: #f59e0b; padding: 12px 18px;">
+                        <span style="font-size: 13px; font-weight: 700;">User ID: ${ref.id}</span>
+                        <span style="color: var(--success); font-weight: 800; font-size: 12px;">+ ৳ 25.00</span>
+                    </div>
+                `;
+            });
+        }
+
+        function renderHistoryLists() {
+            const workList = document.getElementById('work-history-list');
+            const withdrawList = document.getElementById('withdraw-history-list');
+
+            // Work History
+            if(appState.work_history.length === 0) {
+                workList.innerHTML = '<p style="font-size:10px; color:#94a3b8;">No earning logs found.</p>';
+            } else {
+                workList.innerHTML = appState.work_history.slice(0, 5).map(item => `
+                    <div class="history-list-item">
+                        <div>
+                            <div style="font-size:12px; font-weight:700;">${item.title}</div>
+                            <div style="font-size:9px; color:#94a3b8;">${item.date}</div>
+                        </div>
+                        <div style="font-weight:800; color:var(--success); font-size:13px;">+ ৳ ${item.amount.toFixed(2)}</div>
+                    </div>
+                `).join('');
+            }
+
+            // Withdraw History
+            if(appState.withdraw_history.length === 0) {
+                withdrawList.innerHTML = '<p style="font-size:10px; color:#94a3b8;">No payout logs found.</p>';
+            } else {
+                withdrawList.innerHTML = appState.withdraw_history.map(item => `
+                    <div class="history-list-item">
+                        <div>
+                            <div style="font-size:12px; font-weight:700;">${item.method} Cashout</div>
+                            <div style="font-size:9px; color:#f59e0b;">${item.date} • ${item.status}</div>
+                        </div>
+                        <div style="font-weight:800; color:var(--danger); font-size:13px;">- ৳ ${item.amount.toFixed(2)}</div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // ----------------------------------------------------
+        // UTILITY FUNCTIONS
+        // ----------------------------------------------------
+        function copyRefLink() {
+            const link = document.getElementById('ref-link-display').innerText;
+            const el = document.createElement('textarea');
+            el.value = link;
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+            tg.showPopup({ title: "Copied!", message: "রেফারেল লিংক কপি হয়েছে। বন্ধুদের পাঠান!" });
+        }
+
+        function showPopup(icon, title, msg) {
+            document.getElementById('popup-icon').innerText = icon;
+            document.getElementById('popup-title').innerText = title;
+            document.getElementById('popup-msg').innerText = msg;
+            document.getElementById('custom-popup').style.display = 'block';
+        }
+
+        function hidePopup() {
+            document.getElementById('custom-popup').style.display = 'none';
+        }
+
+        // Auto Load App
+        window.onload = initApp;
+
+    </script>
+</body>
+</html>
